@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}Settings - Python Honeypot System{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2 class="text-light mb-1"><i class="bi bi-gear me-2"></i>Settings</h2>
+        <p class="text-muted">System configuration and status</p>
+    </div>
+</div>
+
+<!-- Server Status -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card bg-dark border-secondary h-100">
+            <div class="card-header bg-transparent border-secondary">
+                <h5 class="mb-0 text-light"><i class="bi bi-server me-2"></i>Server Status</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <span class="text-success me-2"><i class="bi bi-circle-fill" style="font-size: 8px;"></i></span>
+                    <span class="text-light">SSH Honeypot: Running</span>
+                </div>
+                <div class="mb-3">
+                    <span class="text-success me-2"><i class="bi bi-circle-fill" style="font-size: 8px;"></i></span>
+                    <span class="text-light">Flask Dashboard: Running</span>
+                </div>
+                <div class="mb-3">
+                    <span class="text-success me-2"><i class="bi bi-circle-fill" style="font-size: 8px;"></i></span>
+                    <span class="text-light">Database: Connected</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card bg-dark border-secondary h-100">
+            <div class="card-header bg-transparent border-secondary">
+                <h5 class="mb-0 text-light"><i class="bi bi-sliders me-2"></i>Configuration</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm table-dark mb-0">
+                    <tbody>
+                        <tr>
+                            <td class="text-muted">SSH Host</td>
+                            <td class="text-light">{{ config.SSH_HOST }}</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">SSH Port</td>
+                            <td class="text-light">{{ config.SSH_PORT }}</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Max Connections</td>
+                            <td class="text-light">{{ config.MAX_CONNECTIONS }}</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Brute Force Threshold</td>
+                            <td class="text-light">{{ config.BRUTE_FORCE_THRESHOLD }} attempts/min</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Links -->
+<div class="row mb-4">
+    <div class="col">
+        <div class="card bg-dark border-secondary">
+            <div class="card-header bg-transparent border-secondary">
+                <h5 class="mb-0 text-light"><i class="bi bi-link-45deg me-2"></i>API Endpoints</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm table-dark mb-0">
+                        <thead>
+                            <tr class="text-muted">
+                                <th>Method</th>
+                                <th>Endpoint</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="badge bg-success">GET</span></td>
+                                <td><code>/api/stats</code></td>
+                                <td class="text-muted">Get current statistics</td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge bg-success">GET</span></td>
+                                <td><code>/api/attacks</code></td>
+                                <td class="text-muted">Get recent attacks</td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge bg-success">GET</span></td>
+                                <td><code>/api/analytics/top-ips</code></td>
+                                <td class="text-muted">Get top attacking IPs</td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge bg-success">GET</span></td>
+                                <td><code>/api/brute-force</code></td>
+                                <td class="text-muted">Get brute force detections</td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge bg-primary">GET</span></td>
+                                <td><code>/export/csv</code></td>
+                                <td class="text-muted">Export data as CSV</td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge bg-info">GET</span></td>
+                                <td><code>/export/json</code></td>
+                                <td class="text-muted">Export data as JSON</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Warning -->
+<div class="row">
+    <div class="col">
+        <div class="alert alert-danger bg-opacity-10 border-danger">
+            <h5 class="alert-heading"><i class="bi bi-exclamation-triangle-fill me-2"></i>Security Notice</h5>
+            <p class="mb-0">This is a <strong>honeypot system</strong> for educational purposes only. 
+            It should only be run in isolated, controlled environments. 
+            Never expose this system to the internet or production networks.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

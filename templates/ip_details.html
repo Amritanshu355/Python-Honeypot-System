@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}IP Details - {{ ip_data.ip }} - Python Honeypot System{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('index') }}" class="text-info">Dashboard</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('attacks') }}" class="text-info">Attacks</a></li>
+                <li class="breadcrumb-item active text-light">{{ ip_data.ip }}</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<!-- IP Overview -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card bg-dark border-secondary h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-globe text-info display-1"></i>
+                <h3 class="text-light mt-3">{{ ip_data.ip }}</h3>
+                <span class="badge bg-danger">{{ ip_data.attempts }} total attempts</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-8">
+        <div class="card bg-dark border-secondary h-100">
+            <div class="card-header bg-transparent border-secondary">
+                <h5 class="mb-0 text-light"><i class="bi bi-info-circle me-2"></i>IP Statistics</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <div class="p-3 bg-secondary rounded">
+                            <small class="text-muted">First Seen</small>
+                            <h5 class="text-light mb-0">{{ ip_data.first_seen|datetime }}</h5>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="p-3 bg-secondary rounded">
+                            <small class="text-muted">Last Seen</small>
+                            <h5 class="text-light mb-0">{{ ip_data.last_seen|datetime }}</h5>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="p-3 bg-secondary rounded">
+                            <small class="text-muted">Brute Force Count</small>
+                            <h5 class="text-danger mb-0">{{ ip_data.brute_force_count }}</h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Attempts from this IP -->
+<div class="row">
+    <div class="col">
+        <div class="card bg-dark border-secondary">
+            <div class="card-header bg-transparent border-secondary">
+                <h5 class="mb-0 text-light"><i class="bi bi-clock-history me-2"></i>Recent Attempts from {{ ip_data.ip }}</h5>
+            </div>
+            <div class="card-body">
+                {% if ip_data.recent_attempts %}
+                <div class="table-responsive">
+                    <table class="table table-dark table-sm mb-0">
+                        <thead>
+                            <tr class="text-muted">
+                                <th>Time</th>
+                                <th>Username</th>
+                                <th>Password</th>
+                                <th>Port</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for attempt in ip_data.recent_attempts %}
+                            <tr>
+                                <td class="text-muted">{{ attempt.timestamp|datetime }}</td>
+                                <td class="text-warning">{{ attempt.username }}</td>
+                                <td class="text-light">{{ attempt.password|mask_password }}</td>
+                                <td class="text-muted">{{ attempt.port }}</td>
+                                <td>
+                                    {% if attempt.brute_force_flag %}
+                                    <span class="badge bg-danger">Brute Force</span>
+                                    {% else %}
+                                    <span class="badge bg-secondary">Logged</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center text-muted py-3">No recent attempts</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
