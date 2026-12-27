@@ -47,9 +47,12 @@ def dashboard():
     return html.replace('<head>', '<head><meta name=local-lab>', 1)
 
 
-@app.route('/land.svg')
-def land():
-    return send_from_directory('demo', 'land.svg')
+@app.route('/land.svg', defaults={'asset': 'land.svg'})
+@app.route('/base.js', defaults={'asset': 'base.js'})
+@app.route('/dashboard.js', defaults={'asset': 'dashboard.js'})
+@app.route('/ui.css', defaults={'asset': 'ui.css'})
+def land(asset):
+    return send_from_directory('demo', asset)
 
 
 @app.route('/api/events')

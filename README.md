@@ -4,7 +4,7 @@
 
 ![Watchpost event map and severity breakdown](preview.webp)
 
-Watchpost visualizes SSH login events for a local teaching lab. The public demo is static and creates synthetic records in the browser. Click a location, filter by severity, pause updates or download the filtered event list as JSON. The marker locations are illustrative. No external IP lookup, SSH listener, live credentials or lab records are part of the public deployment.
+Watchpost visualizes SSH login events for a local teaching lab. The public demo fetches a rolling ten-minute synthetic feed from a Node function every five seconds and measures request latency. Click a location, filter by severity, pause updates or download the filtered event list as JSON. The marker locations are illustrative. No external IP lookup, SSH listener, live credentials or lab records are part of the public deployment.
 
 ## Local dashboard
 
@@ -30,6 +30,12 @@ Visit http://127.0.0.1:5000/ to inspect the latest 200 SQLite records. Local mod
 - A fresh database at database/lab-v2.db and a separate lab host key avoid reusing old tracked data. Existing databases, reports, logs and keys are not migrated. Treat any previously published keys as compromised.
 - Tests use temporary storage and cover defaults, authentication denial, redaction, event filtering, threshold boundaries, host validation and page rendering. CI targets Python 3.11 and 3.12.
 
-## Static deployment
+## Model and live demo
 
-Publish only the demo directory. The public simulation uses documentation addresses and sample severity levels. The map is derived from Natural Earth land geometry via world-atlas. See [license](demo/world-atlas-license.txt).
+Run `node preview.cjs` and open http://127.0.0.1:8080. Each synthetic window contains an independent pair of simulated counts for the current and previous five seconds. These are sample features, not a continuous per-address log. The map shows the most recent classification per location. Use Alerts to inspect elevated scores and Export for JSON or print to PDF.
+
+Run `python train.py` with scikit-learn 1.8.0 and NumPy to regenerate demo/model.json. An Isolation Forest trained on 3,000 synthetic samples scores all 680 supported input pairs offline. The dashboard looks up each new pair and compares it with the training threshold. Model details shows validation metrics for 1,000 synthetic samples only. The local Flask dashboard uses the lab rules instead.
+
+## Vercel deployment
+
+Publish only the demo directory. The public simulation uses documentation addresses and computed severity levels. The map is derived from Natural Earth land geometry via world-atlas. See [license](demo/world-atlas-license.txt).
