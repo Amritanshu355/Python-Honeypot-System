@@ -103,7 +103,7 @@ class HoneypotLogger:
         bf_flag = " [BRUTE FORCE]" if brute_force else ""
         self.logger.warning(
             f"[{session_id[:8]}] Login attempt{bf_flag} - "
-            f"IP: {ip} | Username: {username} | Password: {password}"
+            f"IP: {ip} | Username: {username!r}"
         )
     
     def client_disconnected(self, ip: str, session_id: str, duration: float):

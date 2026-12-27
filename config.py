@@ -5,20 +5,21 @@ All configurable values are centralized in this file for easy modification.
 """
 
 # SSH Server Configuration
-SSH_HOST = "0.0.0.0"
+SSH_HOST = "127.0.0.1"
 SSH_PORT = 2222
 SSH_BANNER = "SSH-2.0-OpenSSH_8.9p1 Ubuntu-3ubuntu0.1"
 MAX_CONNECTIONS = 100
 CONNECTION_TIMEOUT = 30  # seconds
 
 # Flask Configuration
-FLASK_HOST = "0.0.0.0"
+FLASK_HOST = "127.0.0.1"
 FLASK_PORT = 5000
-FLASK_DEBUG = True
-SECRET_KEY = "honeypot-secret-key-change-in-production"
+FLASK_DEBUG = False
+import secrets
+SECRET_KEY = secrets.token_hex(32)
 
 # Database Configuration
-DATABASE_PATH = "database/honeypot.db"
+DATABASE_PATH = "database/lab-v2.db"
 
 # Logging Configuration
 LOG_FILE = "logs/honeypot.log"

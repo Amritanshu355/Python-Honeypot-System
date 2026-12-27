@@ -8,6 +8,7 @@ Handles all SQLite database operations including:
 - Analytics queries
 """
 
+from pathlib import Path
 import sqlite3
 import threading
 from datetime import datetime
@@ -35,6 +36,7 @@ class Database:
         """
         self.db_path = db_path or config.DATABASE_PATH
         self._local = threading.local()
+        Path(self.db_path).parent.mkdir(parents=True, exist_ok=True)
         self._init_db()
     
     @contextmanager
@@ -141,19 +143,19 @@ class Database:
                 (ip_address, username, password, port, session_id, 
                  connection_duration, brute_force_flag)
                 VALUES (?, ?, ?, ?, ?, ?, ?)
-            ''', (ip_address, username, password, port, session_id, 
+            ''', (ip_address, username, "[redacted]", port, session_id,
                   connection_duration, 1 if brute_force else 0))
             
             attempt_id = cursor.lastrowid
             
             # Update IP statistics
             cursor.execute('''
-                INSERT INTO ip_statistics (ip, first_seen, last_seen, attempts)
-                VALUES (?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 1)
+                INSERT INTO ip_statistics (ip, first_seen, last_seen, attempts, brute_force_count)
+                VALUES (?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 1, ?)
                 ON CONFLICT(ip) DO UPDATE SET 
                     last_seen = CURRENT_TIMESTAMP,
                     attempts = attempts + 1,
-                    brute_force_count = brute_force_count + ?
+                    brute_force_count = brute_force_count + excluded.brute_force_count
             ''', (ip_address, 1 if brute_force else 0))
             
             conn.commit()
@@ -173,7 +175,7 @@ class Database:
             cursor = conn.cursor()
             cursor.execute('''
                 SELECT * FROM login_attempts 
-                ORDER BY timestamp DESC 
+                ORDER BY timestamp DESC, id DESC
                 LIMIT ?
             ''', (limit,))
             
@@ -388,7 +390,7 @@ class Database:
                 query += " AND date(timestamp) <= ?"
                 params.append(end_date)
             
-            query += " ORDER BY timestamp DESC LIMIT ?"
+            query += " ORDER BY timestamp DESC, id DESC LIMIT ?"
             params.append(limit)
             
             cursor.execute(query, params)

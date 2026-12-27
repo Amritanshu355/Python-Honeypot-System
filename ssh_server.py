@@ -2,7 +2,7 @@
 SSH Honeypot Server Module.
 
 Creates a fake SSH server that:
-- Accepts any username/password combination
+- Rejects every authentication attempt
 - Logs all login attempts
 - Never grants shell access
 - Detects brute force attacks
@@ -27,7 +27,7 @@ class HoneypotServer(paramiko.ServerInterface):
     """
     Fake SSH server implementation.
     
-    Accepts all authentication attempts and logs them.
+    Rejects all authentication attempts.
     Never grants actual shell access.
     """
     
@@ -49,11 +49,8 @@ class HoneypotServer(paramiko.ServerInterface):
         """
         Handle channel requests.
         
-        Deny all channel requests except 'session' which we accept
-        but never actually provide a shell.
+        Reject every channel.
         """
-        if kind == 'session':
-            return paramiko.OPEN_SUCCEEDED
         return paramiko.OPEN_FAILED_ADMINISTRATIVELY_PROHIBITED
     
     def get_allowed_auths(self, username: str) -> str:
@@ -64,15 +61,14 @@ class HoneypotServer(paramiko.ServerInterface):
         """
         Handle password authentication.
         
-        Always accepts the credentials and logs the attempt.
-        Returns success but connection will be dropped.
+        Reject authentication and record only redacted telemetry.
         
         Args:
             username: Attempted username
             password: Attempted password
             
         Returns:
-            paramiko.AUTH_SUCCESSFUL: Always succeeds
+            paramiko.AUTH_FAILED: Always rejects
         """
         # Calculate connection duration
         duration = time.time() - self.start_time
@@ -81,14 +77,14 @@ class HoneypotServer(paramiko.ServerInterface):
         is_brute_force = db.check_brute_force(
             self.client_ip,
             timeframe=config.BRUTE_FORCE_TIMEFRAME,
-            threshold=config.BRUTE_FORCE_THRESHOLD
+            threshold=config.BRUTE_FORCE_THRESHOLD - 1  # count includes this attempt
         )
         
         # Log to database
         db.log_login_attempt(
             ip_address=self.client_ip,
             username=username,
-            password=password,
+            password="[redacted]",
             port=self.client_port,
             session_id=self.session_id,
             connection_duration=duration,
@@ -99,7 +95,7 @@ class HoneypotServer(paramiko.ServerInterface):
         logger.login_attempt(
             ip=self.client_ip,
             username=username,
-            password=password,
+            password="[redacted]",
             session_id=self.session_id,
             brute_force=is_brute_force
         )
@@ -110,9 +106,8 @@ class HoneypotServer(paramiko.ServerInterface):
                 config.BRUTE_FORCE_THRESHOLD
             )
         
-        # Accept authentication to keep attacker engaged
-        # They will be dropped when requesting shell
-        return paramiko.AUTH_SUCCESSFUL
+        # Never create an authenticated session.
+        return paramiko.AUTH_FAILED
     
     def check_auth_publickey(self, username: str, key: paramiko.PKey) -> int:
         """Reject public key authentication."""
@@ -142,9 +137,9 @@ class HoneypotServer(paramiko.ServerInterface):
         """
         Handle PTY (pseudo-terminal) request.
         
-        Accept PTY to make it look realistic, but no shell will be provided.
+        Deny terminal allocation.
         """
-        return True  # Accept PTY to keep connection alive
+        return False
     
     def check_exec_request(self, chanid: int, command: bytes) -> bool:
         """
@@ -159,7 +154,7 @@ class HoneypotServer(paramiko.ServerInterface):
         return False  # Never execute commands
 
 
-def generate_host_key(key_path: str = "host_key") -> RSAKey:
+def generate_host_key(key_path: str = "host_key.lab") -> RSAKey:
     """
     Generate or load the SSH host key.
     

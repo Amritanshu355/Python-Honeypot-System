@@ -13,7 +13,7 @@ from datetime import datetime
 from threading import Thread
 
 from flask import Flask, render_template, jsonify, request, redirect, url_for, send_file
-from flask_cors import CORS
+from flask import send_from_directory
 
 import config
 from database import db
@@ -23,7 +23,7 @@ from ssh_server import SSHHoneypot
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = config.SECRET_KEY
-CORS(app)
+app.config["TRUSTED_HOSTS"] = ["localhost", "127.0.0.1"]
 
 # Global honeypot instance
 honeypot = None
@@ -41,6 +41,29 @@ def start_honeypot():
 # ============================================================================
 
 @app.route('/')
+def dashboard():
+    from pathlib import Path
+    html = (Path(app.root_path) / 'demo' / 'index.html').read_text(encoding='utf-8')
+    return html.replace('<head>', '<head><meta name=local-lab>', 1)
+
+
+@app.route('/land.svg')
+def land():
+    return send_from_directory('demo', 'land.svg')
+
+
+@app.route('/api/events')
+def events():
+    rows = db.get_recent_attempts(limit=200)
+    return jsonify([{
+        'time': row['timestamp'].replace(' ', 'T') + 'Z',
+        'source': row['ip_address'],
+        'level': 'High' if row['brute_force_flag'] else 'Low',
+        'region': 'Local lab',
+    } for row in rows])
+
+
+@app.route('/overview')
 def index():
     """Home dashboard page."""
     stats = {
@@ -95,7 +118,7 @@ def analytics():
 @app.route('/settings')
 def settings():
     """Settings page."""
-    return render_template('settings.html', config={
+    return render_template('settings.html', listener_active=bool(honeypot and honeypot.running), config={
         'SSH_HOST': config.SSH_HOST,
         'SSH_PORT': config.SSH_PORT,
         'MAX_CONNECTIONS': config.MAX_CONNECTIONS,
@@ -279,12 +302,11 @@ if __name__ == '__main__':
     print("Python Honeypot System")
     print("="*60)
     print(f"Dashboard: http://{config.FLASK_HOST}:{config.FLASK_PORT}")
-    print(f"SSH Honeypot: {config.SSH_HOST}:{config.SSH_PORT}")
+    print('SSH lab listener is opt-in via ENABLE_LAB_SSH=1')
     print("="*60 + "\n")
     
-    # Start SSH honeypot in background thread
-    honeypot_thread = Thread(target=start_honeypot, daemon=True)
-    honeypot_thread.start()
+    if os.environ.get('ENABLE_LAB_SSH') == '1':
+        Thread(target=start_honeypot, daemon=True).start()
     
     # Start Flask app
     app.run(

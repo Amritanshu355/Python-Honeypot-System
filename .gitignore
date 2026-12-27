@@ -1,0 +1,10 @@
+.env*
+.venv/
+*.py[cod]
+__pycache__/
+host_key*
+database/
+logs/
+reports/
+*.db*
+*.sqlite*
